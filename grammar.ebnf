@@ -1,0 +1,74 @@
+(* MiniLang grammar, group 25440456_25440630                                  *)
+(* Variant: d1 = 6, d2 = 0                                                   *)
+(*   Rule 1 (d1 = 6, even): ^ is right-associative                           *)
+(*   Construct A (d1 = 6): modulo e1 % e2, same level and associativity as * / *)
+(*   Construct B (d2 = 0): unary minus -e, tighter than * / but looser than ^  *)
+(*                                                                           *)
+(* Precedence, lowest to highest: let/if/fun, or, and, not, comparison,      *)
+(* + -, * / %, unary -, ^, atoms. Each level is one nonterminal; a level     *)
+(* refers only to itself and to the next higher level, so precedence and     *)
+(* associativity are fixed by the rules themselves:                          *)
+(*   left recursion  (A = A op B | B)   -> left-associative:  or and + - * / % *)
+(*   right recursion (A = B op A | B)   -> right-associative: ^              *)
+(*   no recursion    (A = B op B | B)   -> non-associative:   < ==           *)
+
+Program   = Expr ;
+
+Expr      = "let" IDENT "=" Expr "in" Expr
+          | "let" "fun" IDENT "(" IDENT ")" "=" Expr "in" Expr
+          | "if" Expr "then" Expr "else" Expr
+          | OrExpr ;
+
+OrExpr    = OrExpr "or" AndExpr
+          | AndExpr ;
+
+AndExpr   = AndExpr "and" NotExpr
+          | NotExpr ;
+
+NotExpr   = "not" NotExpr
+          | CmpExpr ;
+
+CmpExpr   = AddExpr ( "<" | "==" ) AddExpr
+          | AddExpr ;
+
+AddExpr   = AddExpr ( "+" | "-" ) MulExpr
+          | MulExpr ;
+
+MulExpr   = MulExpr ( "*" | "/" | "%" ) UnaryExpr
+          | UnaryExpr ;
+
+UnaryExpr = "-" UnaryExpr
+          | PowExpr ;
+
+PowExpr   = Atom "^" PowExpr
+          | Atom ;
+
+Atom      = INT
+          | "true" | "false"
+          | IDENT
+          | IDENT "(" Expr ")"
+          | "(" Expr ")" ;
+
+(* Lexical rules *)
+INT       = Digit { Digit } ;
+IDENT     = Letter { Letter | Digit | "_" } ;   (* not a keyword *)
+Letter    = "a" | ... | "z" | "A" | ... | "Z" ;
+Digit     = "0" | ... | "9" ;
+(* Keywords: let in fun if then else true false and or not.                  *)
+(* Comments start with # and run to the end of the line.                     *)
+
+(* ------------------------------------------------------------------------ *)
+(* Form used by the recursive-descent parser (src/minilang/Parser.java).     *)
+(* The left-recursive rules are rewritten as repetition; each loop builds    *)
+(* its tree to the left, so the operators stay left-associative.             *)
+(* CmpExpr and PowExpr are left-factored so one token of lookahead decides.  *)
+(*                                                                           *)
+(*   OrExpr    = AndExpr { "or" AndExpr } ;                                  *)
+(*   AndExpr   = NotExpr { "and" NotExpr } ;                                 *)
+(*   CmpExpr   = AddExpr [ ( "<" | "==" ) AddExpr ] ;                        *)
+(*   AddExpr   = MulExpr { ( "+" | "-" ) MulExpr } ;                         *)
+(*   MulExpr   = UnaryExpr { ( "*" | "/" | "%" ) UnaryExpr } ;               *)
+(*   PowExpr   = Atom [ "^" PowExpr ] ;                                      *)
+(*   Atom      = INT | "true" | "false" | IDENT [ "(" Expr ")" ]             *)
+(*             | "(" Expr ")" ;                                              *)
+(* ------------------------------------------------------------------------ *)

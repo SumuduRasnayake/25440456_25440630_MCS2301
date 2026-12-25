@@ -1,0 +1,350 @@
+=== tests\06_pow_right_assoc.ml
+# Test sentence 1 (d1 = 6): ^ is right-associative, - is left-associative
+# expect ast: (- (- (^ 2 (^ 3 2)) 4) (* 1 6))
+# expect check: OK
+# expect static: 502
+# expect dynamic: 502
+2 ^ 3 ^ 2 - 4 - 1 * 6
+
+$ java -jar minilang.jar ast tests\06_pow_right_assoc.ml
+(- (- (^ 2 (^ 3 2)) 4) (* 1 6))
+[PASS] expected: (- (- (^ 2 (^ 3 2)) 4) (* 1 6))
+
+$ java -jar minilang.jar check tests\06_pow_right_assoc.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\06_pow_right_assoc.ml --scope=static
+502
+[PASS] expected: 502
+
+$ java -jar minilang.jar run tests\06_pow_right_assoc.ml --scope=dynamic
+502
+[PASS] expected: 502
+
+=== tests\07_unary_minus.ml
+# Test sentence for construct B: unary minus binds looser than ^, tighter than *
+# expect ast: (* (neg (^ 2 2)) 3)
+# expect check: OK
+# expect static: -12
+# expect dynamic: -12
+- 2 ^ 2 * 3
+
+$ java -jar minilang.jar ast tests\07_unary_minus.ml
+(* (neg (^ 2 2)) 3)
+[PASS] expected: (* (neg (^ 2 2)) 3)
+
+$ java -jar minilang.jar check tests\07_unary_minus.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\07_unary_minus.ml --scope=static
+-12
+[PASS] expected: -12
+
+$ java -jar minilang.jar run tests\07_unary_minus.ml --scope=dynamic
+-12
+[PASS] expected: -12
+
+=== tests\08_modulo.ml
+# Test sentence for construct A: % is at the level of * and / and left-associative
+# expect ast: (+ (* (% 7 3) 2) 1)
+# expect check: OK
+# expect static: 3
+# expect dynamic: 3
+7 % 3 * 2 + 1
+
+$ java -jar minilang.jar ast tests\08_modulo.ml
+(+ (* (% 7 3) 2) 1)
+[PASS] expected: (+ (* (% 7 3) 2) 1)
+
+$ java -jar minilang.jar check tests\08_modulo.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\08_modulo.ml --scope=static
+3
+[PASS] expected: 3
+
+$ java -jar minilang.jar run tests\08_modulo.ml --scope=dynamic
+3
+[PASS] expected: 3
+
+=== tests\09_negative_div_mod.ml
+# / and % round toward zero, so % takes the sign of the left operand
+# expect ast: (let a (neg 7) (+ (* (% a 2) 10) (/ a 2)))
+# expect check: OK
+# expect static: -13
+# expect dynamic: -13
+let a = -7 in a % 2 * 10 + a / 2
+
+$ java -jar minilang.jar ast tests\09_negative_div_mod.ml
+(let a (neg 7) (+ (* (% a 2) 10) (/ a 2)))
+[PASS] expected: (let a (neg 7) (+ (* (% a 2) 10) (/ a 2)))
+
+$ java -jar minilang.jar check tests\09_negative_div_mod.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\09_negative_div_mod.ml --scope=static
+-13
+[PASS] expected: -13
+
+$ java -jar minilang.jar run tests\09_negative_div_mod.ml --scope=dynamic
+-13
+[PASS] expected: -13
+
+=== tests\10_bool_with_variants.ml
+# not, or, comparison with % and unary minus
+# expect ast: (if (or (not (== (% 10 3) 1)) (< (neg 1) 0)) 1 0)
+# expect check: OK
+# expect static: 1
+# expect dynamic: 1
+if not (10 % 3 == 1) or -1 < 0 then 1 else 0
+
+$ java -jar minilang.jar ast tests\10_bool_with_variants.ml
+(if (or (not (== (% 10 3) 1)) (< (neg 1) 0)) 1 0)
+[PASS] expected: (if (or (not (== (% 10 3) 1)) (< (neg 1) 0)) 1 0)
+
+$ java -jar minilang.jar check tests\10_bool_with_variants.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\10_bool_with_variants.ml --scope=static
+1
+[PASS] expected: 1
+
+$ java -jar minilang.jar run tests\10_bool_with_variants.ml --scope=dynamic
+1
+[PASS] expected: 1
+
+=== tests\11_scope_rebind.ml
+# Scoping program 1: base is rebound after addBase is defined
+# static: addBase sees base = 100 from its definition -> 5 + 100
+# dynamic: addBase sees base = 1, the binding at the call -> 5 + 1
+# expect ast: (let base 100 (fun addBase x (+ x base) (let base 1 (call addBase 5))))
+# expect check: OK
+# expect static: 105
+# expect dynamic: 6
+let base = 100 in
+let fun addBase(x) = x + base in
+let base = 1 in
+addBase(5)
+
+$ java -jar minilang.jar ast tests\11_scope_rebind.ml
+(let base 100 (fun addBase x (+ x base) (let base 1 (call addBase 5))))
+[PASS] expected: (let base 100 (fun addBase x (+ x base) (let base 1 (call addBase 5))))
+
+$ java -jar minilang.jar check tests\11_scope_rebind.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\11_scope_rebind.ml --scope=static
+105
+[PASS] expected: 105
+
+$ java -jar minilang.jar run tests\11_scope_rebind.ml --scope=dynamic
+6
+[PASS] expected: 6
+
+=== tests\12_scope_param_shadow.ml
+# Scoping program 2: the parameter n of apply shadows the global n
+# static: double sees n = 2 from its definition -> 11 * 2
+# dynamic: double is called inside apply, where n = 10 -> 11 * 10
+# expect ast: (let n 2 (fun double x (* x n) (fun apply n (call double (+ n 1)) (call apply 10))))
+# expect check: OK
+# expect static: 22
+# expect dynamic: 110
+let n = 2 in
+let fun double(x) = x * n in
+let fun apply(n) = double(n + 1) in
+apply(10)
+
+$ java -jar minilang.jar ast tests\12_scope_param_shadow.ml
+(let n 2 (fun double x (* x n) (fun apply n (call double (+ n 1)) (call apply 10))))
+[PASS] expected: (let n 2 (fun double x (* x n) (fun apply n (call double (+ n 1)) (call apply 10))))
+
+$ java -jar minilang.jar check tests\12_scope_param_shadow.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\12_scope_param_shadow.ml --scope=static
+22
+[PASS] expected: 22
+
+$ java -jar minilang.jar run tests\12_scope_param_shadow.ml --scope=dynamic
+110
+[PASS] expected: 110
+
+=== tests\13_type_error_bool_arg.ml
+# Type error: a boolean argument to a function (all functions are int -> int)
+# expect ast: (fun inc x (+ x 1) (call inc true))
+# expect check: TYPE ERROR
+let fun inc(x) = x + 1 in inc(true)
+
+$ java -jar minilang.jar ast tests\13_type_error_bool_arg.ml
+(fun inc x (+ x 1) (call inc true))
+[PASS] expected: (fun inc x (+ x 1) (call inc true))
+
+$ java -jar minilang.jar check tests\13_type_error_bool_arg.ml
+TYPE ERROR: argument of function 'inc' has type bool, expected int
+[PASS] expected: TYPE ERROR
+
+=== tests\14_type_error_neg_bool.ml
+# Type error: unary minus applied to a bool
+# expect ast: (let b (< 3 4) (% (neg b) 2))
+# expect check: TYPE ERROR
+let b = 3 < 4 in -b % 2
+
+$ java -jar minilang.jar ast tests\14_type_error_neg_bool.ml
+(let b (< 3 4) (% (neg b) 2))
+[PASS] expected: (let b (< 3 4) (% (neg b) 2))
+
+$ java -jar minilang.jar check tests\14_type_error_neg_bool.ml
+TYPE ERROR: operand of unary '-' has type bool, expected int
+[PASS] expected: TYPE ERROR
+
+=== tests\15_runtime_mod_zero.ml
+# Run-time error: modulo by zero (type-correct, fails in both scoping modes)
+# expect ast: (let z (- 5 5) (% 10 z))
+# expect check: OK
+# expect static: RUNTIME ERROR
+# expect dynamic: RUNTIME ERROR
+let z = 5 - 5 in 10 % z
+
+$ java -jar minilang.jar ast tests\15_runtime_mod_zero.ml
+(let z (- 5 5) (% 10 z))
+[PASS] expected: (let z (- 5 5) (% 10 z))
+
+$ java -jar minilang.jar check tests\15_runtime_mod_zero.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\15_runtime_mod_zero.ml --scope=static
+RUNTIME ERROR: modulo by zero
+[PASS] expected: RUNTIME ERROR
+
+$ java -jar minilang.jar run tests\15_runtime_mod_zero.ml --scope=dynamic
+RUNTIME ERROR: modulo by zero
+[PASS] expected: RUNTIME ERROR
+
+=== tests\16_parse_error_comparison_chain.ml
+# Parse error: comparisons are non-associative, so a second < is rejected
+# expect ast: PARSE ERROR at 3:7
+1 < 2 < 3
+
+$ java -jar minilang.jar ast tests\16_parse_error_comparison_chain.ml
+PARSE ERROR at 3:7: expected eof
+[PASS] expected: PARSE ERROR at 3:7
+
+=== tests\17_parse_error_missing_operand.ml
+# Parse error: % is missing its right operand
+# expect ast: PARSE ERROR at 3:18
+let x = 4 in x % * 2
+
+$ java -jar minilang.jar ast tests\17_parse_error_missing_operand.ml
+PARSE ERROR at 3:18: expected expression
+[PASS] expected: PARSE ERROR at 3:18
+
+=== tests\public\01_arithmetic.ml
+# Precedence of + - * / and a single ^
+# expect ast: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+# expect check: OK
+# expect static: 17
+# expect dynamic: 17
+1 + 2 * 3 ^ 2 - 8 / 4
+
+$ java -jar minilang.jar ast tests\public\01_arithmetic.ml
+(- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+[PASS] expected: (- (+ 1 (* 2 (^ 3 2))) (/ 8 4))
+
+$ java -jar minilang.jar check tests\public\01_arithmetic.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\public\01_arithmetic.ml --scope=static
+17
+[PASS] expected: 17
+
+$ java -jar minilang.jar run tests\public\01_arithmetic.ml --scope=dynamic
+17
+[PASS] expected: 17
+
+=== tests\public\02_let_if.ml
+# let, if, comparison and boolean operators
+# expect ast: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+# expect check: OK
+# expect static: 10
+# expect dynamic: 10
+let x = 5 in
+if x < 10 and not (x == 3) then x * 2 else 0
+
+$ java -jar minilang.jar ast tests\public\02_let_if.ml
+(let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+[PASS] expected: (let x 5 (if (and (< x 10) (not (== x 3))) (* x 2) 0))
+
+$ java -jar minilang.jar check tests\public\02_let_if.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\public\02_let_if.ml --scope=static
+10
+[PASS] expected: 10
+
+$ java -jar minilang.jar run tests\public\02_let_if.ml --scope=dynamic
+10
+[PASS] expected: 10
+
+=== tests\public\03_scoping.ml
+# Static vs dynamic scoping (the example in the assignment brief)
+# expect ast: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+# expect check: OK
+# expect static: 7
+# expect dynamic: 0
+let rate = 3 in
+let fun scale(n) = n * rate in
+let rate = 10 in
+if scale(2) < 10 and not (rate == 0)
+then scale(2) + 1
+else 0
+
+$ java -jar minilang.jar ast tests\public\03_scoping.ml
+(let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+[PASS] expected: (let rate 3 (fun scale n (* n rate) (let rate 10 (if (and (< (call scale 2) 10) (not (== rate 0))) (+ (call scale 2) 1) 0))))
+
+$ java -jar minilang.jar check tests\public\03_scoping.ml
+OK
+[PASS] expected: OK
+
+$ java -jar minilang.jar run tests\public\03_scoping.ml --scope=static
+7
+[PASS] expected: 7
+
+$ java -jar minilang.jar run tests\public\03_scoping.ml --scope=dynamic
+0
+[PASS] expected: 0
+
+=== tests\public\04_type_error.ml
+# Branches of an if have different types
+# expect ast: (if (< 1 2) 3 false)
+# expect check: TYPE ERROR
+if 1 < 2 then 3 else false
+
+$ java -jar minilang.jar ast tests\public\04_type_error.ml
+(if (< 1 2) 3 false)
+[PASS] expected: (if (< 1 2) 3 false)
+
+$ java -jar minilang.jar check tests\public\04_type_error.ml
+TYPE ERROR: branches of 'if' have different types: then is int, else is bool
+[PASS] expected: TYPE ERROR
+
+=== tests\public\05_parse_error.ml
+# Missing 'in' after the let binding
+# expect ast: PARSE ERROR at 3:11
+let x = 3 x + 1
+
+$ java -jar minilang.jar ast tests\public\05_parse_error.ml
+PARSE ERROR at 3:11: expected in
+[PASS] expected: PARSE ERROR at 3:11
+
+53/53 passed
