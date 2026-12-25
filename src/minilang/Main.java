@@ -9,6 +9,7 @@ import java.util.Map;
  * java -jar minilang.jar ast FILE
  * java -jar minilang.jar check FILE
  */
+
 public final class Main {
     static final String USAGE = "usage: java -jar minilang.jar (run FILE --scope=static|dynamic | ast FILE | check FILE)";
 
