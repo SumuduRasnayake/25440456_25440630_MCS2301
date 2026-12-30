@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Interpreter (Task 4) - TO BE WRITTEN. scope is "static" or "dynamic".
+ * Interpreter (Task 4). scope is "static" or "dynamic".
  * Throw MiniLangException.runtime(message) for run-time errors.
  * Integer division rounds toward zero (Java's / already does), so (0 - 7) / 2 is -3.
  * A negative exponent in ^ is a run-time error. Values stay within the int range.
@@ -28,9 +28,6 @@ public final class Interpreter {
     public record Closure(String name, String param, Ast body, Map<String, Object> defEnv) {}
 
     public static Object evaluate(Ast node, Map<String, Object> env, String scope) {
-        // TODO: under static scoping a function value must remember its defining
-        // environment (a closure); under dynamic scoping the body is evaluated
-        // in the environment at the call.
         if (node instanceof Ast.Num n) return n.value();
         if (node instanceof Ast.Bool b) return b.value();
 

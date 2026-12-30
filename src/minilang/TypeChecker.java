@@ -21,7 +21,7 @@ public final class TypeChecker {
     private TypeChecker() {}
 
     public static String typeOf(Ast node, Map<String, String> env) {
-        // TODO: one case per node type (a switch over the sealed Ast types works well)
+
         // (Java 17 has no pattern matching in switch, so the cases are an instanceof chain.)
         // Num: type = int;  Bool: type = bool
         if (node instanceof Ast.Num) return INT;
