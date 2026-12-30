@@ -3,9 +3,9 @@ package minilang;
 import java.util.List;
 
 /**
- * Recursive-descent parser (Task 2) - TO BE WRITTEN.
+ * Recursive-descent parser (Task 2).
  * The helpers handle the token stream and produce parse errors in the
- * required format. Write one parse method per nonterminal of your grammar.
+ * required format.
  *
  * Our variant, d1 = 6, d2 = 0:
  *   ^ is right-associative (d1 even),

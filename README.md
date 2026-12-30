@@ -2,8 +2,8 @@
 
 | Member | Index number |
 |---|---|
-| _Full name 1_ | 25440456 |
-| _Full name 2_ | 25440630 |
+| HMGML Kumari | 25440456 |
+| RMSN. Rasnayake | 25440630 |
 
 Video (unlisted): _YouTube URL_
 
@@ -42,66 +42,58 @@ Java 17 or later; Python 3.10 or later for the test runner.
 | `tests/` | Our test programs 06-17; `tests/public/` holds the five public tests |
 | `results.txt` | Output of `python run_tests.py` |
 
----
+## Commands for each test
 
-# MiniLang starter kit (Java)
-
-MCS2301 Principles of Programming Languages. Java 17, no external dependencies. The test runner needs Python 3.10 or later.
-
-## What is provided
-
-| File | Contents |
-|---|---|
-| `src/minilang/Main.java` | Command-line entry point (`run`, `ast`, `check`), already in the required format |
-| `src/minilang/Lexer.java`, `Token.java` | Complete lexer with line:column positions and `#` comments |
-| `src/minilang/Ast.java` | AST node records; `sexp()` prints the required S-expression |
-| `src/minilang/MiniLangException.java` | Builds the required one-line PARSE / TYPE / RUNTIME ERROR messages |
-| `src/minilang/Parser.java` | Parser skeleton with token helpers (`peek`, `match`, `expect`); **you write the grammar methods** |
-| `src/minilang/TypeChecker.java` | **To be written** (Task 3) |
-| `src/minilang/Interpreter.java` | **To be written** (Task 4) |
-| `build.sh` | Builds `minilang.jar` |
-| `run_tests.py` | Test runner; also writes `results.txt` |
-| `tests/public/` | The five public test programs |
-
-You may extend or replace any of these files.
-
-## Build
-
-    sh build.sh
-
-which runs
-
-    javac --release 17 -d out $(find src -name '*.java')
-    jar --create --file minilang.jar --main-class minilang.Main -C out .
-
-## Commands
-
-    java -jar minilang.jar ast FILE
-    java -jar minilang.jar check FILE
-    java -jar minilang.jar run FILE --scope=static
-    java -jar minilang.jar run FILE --scope=dynamic
-
-Until you implement a part, the command prints `NOT IMPLEMENTED: ...`.
-
-## Writing test programs
-
-Put the expected output in comments at the top of each `.ml` file, one line per command:
-
-    # expect ast: (+ 1 (* 2 3))
-    # expect check: OK
-    # expect static: 7
-    # expect dynamic: 7
-    1 + 2 * 3
-
-Keys are `ast`, `check`, `static` and `dynamic`. For errors, the expected text only has to be the start of the output, so `# expect check: TYPE ERROR` accepts any type-error message, and `# expect ast: PARSE ERROR at 3:11` accepts any wording of the expected token. Comment lines count when line numbers are reported.
-
-## Running the tests
-
-    python run_tests.py                 # uses java -jar minilang.jar, every .ml file under tests/
-    python run_tests.py tests/public    # one folder only
-
-The runner prints PASS or FAIL for each expectation and writes every command and its actual output to `results.txt`, which you submit in your repository.
-
-## Variant notes
-
-Your group implements two extra constructs (A from d1, B from d2; see the assignment sheet). The lexer already produces the tokens for every variant (`%`, `<=`, `!=`, `,` and `-`). The words `xor` and `max` come out as `IDENT` tokens; add the one you need to `VARIANT_KEYWORDS` in `Lexer.java` if you want it treated as a keyword. `Neg` and `Max` nodes are provided for variants 0/5 and 2/7; the other variants use `BinOp`.
+    java -jar minilang.jar ast tests/06_pow_right_assoc.ml
+    java -jar minilang.jar check tests/06_pow_right_assoc.ml
+    java -jar minilang.jar run tests/06_pow_right_assoc.ml --scope=static
+    java -jar minilang.jar run tests/06_pow_right_assoc.ml --scope=dynamic
+    java -jar minilang.jar ast tests/07_unary_minus.ml
+    java -jar minilang.jar check tests/07_unary_minus.ml
+    java -jar minilang.jar run tests/07_unary_minus.ml --scope=static
+    java -jar minilang.jar run tests/07_unary_minus.ml --scope=dynamic
+    java -jar minilang.jar ast tests/08_modulo.ml
+    java -jar minilang.jar check tests/08_modulo.ml
+    java -jar minilang.jar run tests/08_modulo.ml --scope=static
+    java -jar minilang.jar run tests/08_modulo.ml --scope=dynamic
+    java -jar minilang.jar ast tests/09_negative_div_mod.ml
+    java -jar minilang.jar check tests/09_negative_div_mod.ml
+    java -jar minilang.jar run tests/09_negative_div_mod.ml --scope=static
+    java -jar minilang.jar run tests/09_negative_div_mod.ml --scope=dynamic
+    java -jar minilang.jar ast tests/10_bool_with_variants.ml
+    java -jar minilang.jar check tests/10_bool_with_variants.ml
+    java -jar minilang.jar run tests/10_bool_with_variants.ml --scope=static
+    java -jar minilang.jar run tests/10_bool_with_variants.ml --scope=dynamic
+    java -jar minilang.jar ast tests/11_scope_rebind.ml
+    java -jar minilang.jar check tests/11_scope_rebind.ml
+    java -jar minilang.jar run tests/11_scope_rebind.ml --scope=static
+    java -jar minilang.jar run tests/11_scope_rebind.ml --scope=dynamic
+    java -jar minilang.jar ast tests/12_scope_param_shadow.ml
+    java -jar minilang.jar check tests/12_scope_param_shadow.ml
+    java -jar minilang.jar run tests/12_scope_param_shadow.ml --scope=static
+    java -jar minilang.jar run tests/12_scope_param_shadow.ml --scope=dynamic
+    java -jar minilang.jar ast tests/13_type_error_bool_arg.ml
+    java -jar minilang.jar check tests/13_type_error_bool_arg.ml
+    java -jar minilang.jar ast tests/14_type_error_neg_bool.ml
+    java -jar minilang.jar check tests/14_type_error_neg_bool.ml
+    java -jar minilang.jar ast tests/15_runtime_mod_zero.ml
+    java -jar minilang.jar check tests/15_runtime_mod_zero.ml
+    java -jar minilang.jar run tests/15_runtime_mod_zero.ml --scope=static
+    java -jar minilang.jar run tests/15_runtime_mod_zero.ml --scope=dynamic
+    java -jar minilang.jar ast tests/16_parse_error_comparison_chain.ml
+    java -jar minilang.jar ast tests/17_parse_error_missing_operand.ml
+    java -jar minilang.jar ast tests/public/01_arithmetic.ml
+    java -jar minilang.jar check tests/public/01_arithmetic.ml
+    java -jar minilang.jar run tests/public/01_arithmetic.ml --scope=static
+    java -jar minilang.jar run tests/public/01_arithmetic.ml --scope=dynamic
+    java -jar minilang.jar ast tests/public/02_let_if.ml
+    java -jar minilang.jar check tests/public/02_let_if.ml
+    java -jar minilang.jar run tests/public/02_let_if.ml --scope=static
+    java -jar minilang.jar run tests/public/02_let_if.ml --scope=dynamic
+    java -jar minilang.jar ast tests/public/03_scoping.ml
+    java -jar minilang.jar check tests/public/03_scoping.ml
+    java -jar minilang.jar run tests/public/03_scoping.ml --scope=static
+    java -jar minilang.jar run tests/public/03_scoping.ml --scope=dynamic
+    java -jar minilang.jar ast tests/public/04_type_error.ml
+    java -jar minilang.jar check tests/public/04_type_error.ml
+    java -jar minilang.jar ast tests/public/05_parse_error.ml

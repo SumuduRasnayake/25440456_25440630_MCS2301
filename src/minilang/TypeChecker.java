@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Type checker (Task 3) - TO BE WRITTEN. Follow your attribute grammar: env is
+ * Type checker (Task 3). In the attribute grammar, env is
  * the inherited attribute, the returned type is the synthesised attribute.
  * Throw MiniLangException.type(message) for type errors.
  *

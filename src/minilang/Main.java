@@ -32,7 +32,11 @@ public final class Main {
                 case "check" -> { TypeChecker.check(tree); System.out.println("OK"); }
                 default -> {
                     TypeChecker.check(tree);
-                    System.out.println(Interpreter.formatValue(Interpreter.evaluate(tree, Map.of(), scope)));
+                    try {
+                        System.out.println(Interpreter.formatValue(Interpreter.evaluate(tree, Map.of(), scope)));
+                    } catch (StackOverflowError e) {
+                        throw MiniLangException.runtime("call depth exceeded (endless recursion)");
+                    }
                 }
             }
         } catch (MiniLangException e) {
