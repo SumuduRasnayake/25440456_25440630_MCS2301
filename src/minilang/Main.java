@@ -24,7 +24,14 @@ public final class Main {
             if (args[i].startsWith("--scope=")) scope = args[i].substring("--scope=".length());
         if (!scope.equals("static") && !scope.equals("dynamic")) { System.out.println(USAGE); System.exit(2); }
 
-        String source = Files.readString(Path.of(args[1]));
+        String source = null;
+        try {
+            source = Files.readString(Path.of(args[1]));
+        } catch (java.io.IOException e) {
+            System.out.println("ERROR: cannot read file " + args[1]);
+            System.exit(2);
+        }
+
         try {
             Ast tree = Parser.parse(source);
             switch (command) {
